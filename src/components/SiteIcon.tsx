@@ -26,6 +26,11 @@ function sourcesFor({ site, iconApi }: Props): string[] {
       template?.includes('{domain}') && template.replace('{domain}', url.hostname) === saved
   );
   const sources = automatic ? [] : custom;
+  // 部分自建服务的首页通过 link rel=icon 指向非标准路径。
+  const service = url.hostname.split('.')[0];
+  if (service === 'navidrome') sources.push(url.origin + '/app/favicon-32x32.png');
+  if (service === 'dtk') sources.push(url.origin + '/favicon.svg');
+  if (service === 'redink') sources.push(url.origin + '/logo.png');
   sources.push(url.origin + '/favicon.ico');
   if (api.startsWith('https://') && isSecureUrl(api)) sources.push(api);
   return [...new Set(sources)];

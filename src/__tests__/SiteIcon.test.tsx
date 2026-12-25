@@ -46,3 +46,15 @@ it('does not send a private address to the API', () => {
   render(<SiteIcon site={{ ...site, url: 'https://192.168.1.1' }} />);
   expect(screen.getByText('C')).toBeTruthy();
 });
+
+it.each([
+  ['navidrome', '/app/favicon-32x32.png'],
+  ['dtk', '/favicon.svg'],
+  ['redink', '/logo.png'],
+])('uses the %s icon with its port and falls back to ico', (host, path) => {
+  const origin = 'https://' + host + '.example.org:8443';
+  render(<SiteIcon site={{ ...site, url: origin + '/admin' }} />);
+  expect(img().src).toBe(origin + path);
+  fireEvent.error(img());
+  expect(img().src).toBe(origin + '/favicon.ico');
+});
