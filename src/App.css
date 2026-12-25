@@ -44,11 +44,11 @@
 }
 
 /* 增加卡片在有背景图片时的可读性 */
-.dark .MuiPaper-root {
+.dark .MuiPaper-root:not(.MuiCard-root) {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.light .MuiPaper-root {
+.light .MuiPaper-root:not(.MuiCard-root) {
   border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
@@ -59,8 +59,8 @@
   }
 
   /* 改善触摸体验的样式 */
-  button,
-  [role='button'],
+  button:not(.MuiCardActionArea-root),
+  [role='button']:not(.MuiCardActionArea-root),
   a {
     padding: 6px 12px !important;
     min-height: 36px;
@@ -96,15 +96,6 @@
   .MuiInputBase-input {
     padding: 10px 12px !important;
   }
-}
-
-/* 暗黑模式增强 */
-.dark .MuiPaper-root {
-  background-color: #1e1e1e;
-}
-
-.dark .MuiCard-root {
-  background-color: #262626;
 }
 
 /* 增强可访问性 */

@@ -17,11 +17,10 @@ import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
-  horizontalListSortingStrategy,
+  rectSortingStrategy,
 } from '@dnd-kit/sortable';
 // 引入Material UI组件
 import {
-  Paper,
   Typography,
   Button,
   Box,
@@ -164,94 +163,52 @@ const GroupCard: React.FC<GroupCardProps> = ({
       return null;
     }
 
-    // 如果是编辑模式，使用DndContext包装
-    if (isCurrentEditingGroup) {
-      return (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleSiteDragEnd}
-        >
-          <SortableContext
-            items={sitesToRender.map((site) => `site-${site.id}`)}
-            strategy={horizontalListSortingStrategy}
-          >
-            <Box sx={{ width: '100%' }}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  margin: -1, // 抵消内部padding，确保边缘对齐
-                }}
-              >
-                {sitesToRender.map((site, idx) => (
-                  <Box
-                    key={site.id || idx}
-                    sx={{
-                      width: {
-                        xs: '50%',
-                        sm: '50%',
-                        md: '25%',
-                        lg: '25%',
-                        xl: '25%',
-                      },
-                      padding: 1, // 内部间距，更均匀的分布
-                      boxSizing: 'border-box', // 确保padding不影响宽度计算
-                    }}
-                  >
-                    <SiteCard
-                      site={site}
-                      onUpdate={onUpdate}
-                      onDelete={onDelete}
-                      isEditMode={true}
-                      viewMode={viewMode}
-                      index={idx}
-                      iconApi={configs?.['site.iconApi']} // 传入iconApi配置
-                    />
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-          </SortableContext>
-        </DndContext>
-      );
-    }
-
-    // 普通模式下的渲染
-    return (
+    // 末行卡片平分余下宽度，排序时保持同一布局。
+    const grid = (
       <Box
         sx={{
           display: 'flex',
           flexWrap: 'wrap',
-          margin: -1, // 抵消内部padding，确保边缘对齐
+          gap: { xs: 1, sm: 1.5 },
+          '& > .MuiCard-root': {
+            flex: '1 1 100%',
+            flexBasis: {
+              xs: '100%',
+              sm: 'calc(50% - 6px)',
+              md: sitesToRender.length === 4 ? 'calc(25% - 9px)' : 'calc(33.333% - 8px)',
+              lg: 'calc(20% - 10px)',
+            },
+          },
         }}
       >
-        {sitesToRender.map((site) => (
-          <Box
-            key={site.id}
-            sx={{
-              width: {
-                xs: '100%',
-                sm: '50%',
-                md: '33.33%',
-                lg: '25%',
-                xl: '20%',
-              },
-              padding: 1, // 内部间距，更均匀的分布
-              boxSizing: 'border-box', // 确保padding不影响宽度计算
-            }}
-          >
-            <SiteCard
-              site={site}
-              onUpdate={onUpdate}
-              onDelete={onDelete}
-              isEditMode={false}
-              viewMode={viewMode}
-              iconApi={configs?.['site.iconApi']} // 传入iconApi配置
-            />
-          </Box>
+        {sitesToRender.map((site, index) => (
+          <SiteCard
+            key={site.id || index}
+            site={site}
+            onUpdate={onUpdate}
+            onDelete={onDelete}
+            isEditMode={isCurrentEditingGroup}
+            viewMode={viewMode}
+            index={index}
+            iconApi={configs?.['site.iconApi']}
+          />
         ))}
       </Box>
+    );
+    if (!isCurrentEditingGroup) return grid;
+    return (
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleSiteDragEnd}
+      >
+        <SortableContext
+          items={sitesToRender.map((site) => `site-${site.id}`)}
+          strategy={rectSortingStrategy}
+        >
+          {grid}
+        </SortableContext>
+      </DndContext>
     );
   };
 
@@ -289,77 +246,66 @@ const GroupCard: React.FC<GroupCardProps> = ({
 
   // 修改分组标题区域的渲染
   return (
-    <Paper
-      elevation={sortMode === 'None' ? 2 : 3}
-      sx={{
-        borderRadius: 4,
-        p: { xs: 2, sm: 3 },
-        transition: 'all 0.3s ease-in-out',
-        border: '1px solid transparent',
-        '&:hover': {
-          boxShadow: sortMode === 'None' ? 6 : 3,
-          borderColor: 'divider',
-          transform: sortMode === 'None' ? 'scale(1.01)' : 'none',
-        },
-        backgroundColor: (theme) =>
-          theme.palette.mode === 'dark' ? 'rgba(33, 33, 33, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-        backdropFilter: 'blur(5px)',
-      }}
-    >
+    <Box component='section'>
       <Box
         display='flex'
-        flexDirection={{ xs: 'column', sm: 'row' }}
+        alignItems='center'
         justifyContent='space-between'
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        mb={2.5}
-        gap={1}
+        mb={1}
+        gap={0.5}
+        flexWrap='wrap'
       >
         <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            cursor: 'pointer',
-            '&:hover': {
-              '& .collapse-icon': {
-                color: 'primary.main',
-              },
-            },
-          }}
+          display='flex'
+          alignItems='center'
+          sx={{ cursor: 'pointer', gap: 1 }}
           onClick={handleToggleCollapse}
         >
-          <IconButton
-            size='small'
-            className='collapse-icon'
-            sx={{
-              transform: isCollapsed ? 'rotate(0deg)' : 'rotate(180deg)',
-              transition: 'transform 0.3s ease-in-out',
-            }}
-          >
-            <ExpandMoreIcon />
-          </IconButton>
           <Typography
-            variant='h5'
             component='h2'
-            fontWeight='600'
-            color='text.primary'
-            sx={{ mb: { xs: 1, sm: 0 } }}
+            sx={{ fontWeight: 650, fontSize: { xs: 16, sm: 18 }, lineHeight: 1.5 }}
           >
             {group.name}
-            <Typography component='span' variant='body2' color='text.secondary' sx={{ ml: 1 }}>
-              ({group.sites.length})
-            </Typography>
           </Typography>
+          <Box
+            component='span'
+            sx={{
+              '@media (max-width: 359px)': { display: 'none' },
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'text.secondary',
+              bgcolor: 'action.hover',
+              px: 0.8,
+              lineHeight: '20px',
+              borderRadius: 3,
+            }}
+          >
+            {group.sites.length}
+          </Box>
+          <IconButton
+            size='small'
+            aria-expanded={!isCollapsed}
+            aria-label={isCollapsed ? '展开分组' : '收起分组'}
+            sx={{
+              color: 'text.secondary',
+              ml: -0.75,
+              transform: isCollapsed ? 'rotate(-90deg)' : 'none',
+              transition: 'transform 150ms',
+            }}
+          >
+            <ExpandMoreIcon fontSize='small' />
+          </IconButton>
         </Box>
-
         <Box
           sx={{
             display: 'flex',
-            flexDirection: { xs: 'row', sm: 'row' },
-            gap: 1,
-            width: { xs: '100%', sm: 'auto' },
-            flexWrap: 'wrap',
-            justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+            gap: 0.25,
+            '& .MuiIconButton-root': {
+              color: 'text.secondary',
+              width: { xs: 34, sm: 30 },
+              height: { xs: 34, sm: 30 },
+              '&:hover': { color: 'primary.main' },
+            },
           }}
         >
           {isCurrentEditingGroup ? (
@@ -381,34 +327,21 @@ const GroupCard: React.FC<GroupCardProps> = ({
             viewMode === 'edit' && ( // 只在编辑模式显示按钮
               <>
                 {onAddSite && group.id && (
-                  <Button
-                    variant='contained'
-                    color='primary'
-                    size='small'
-                    onClick={() => onAddSite(group.id)}
-                    startIcon={<AddIcon />}
-                    sx={{
-                      minWidth: 'auto',
-                      fontSize: { xs: '0.75rem', sm: '0.875rem' },
-                    }}
-                  >
-                    添加卡片
-                  </Button>
+                  <Tooltip title='添加卡片'>
+                    <IconButton
+                      size='small'
+                      aria-label='添加卡片'
+                      onClick={() => onAddSite(group.id)}
+                    >
+                      <AddIcon fontSize='small' />
+                    </IconButton>
+                  </Tooltip>
                 )}
-                <Button
-                  variant='outlined'
-                  color='primary'
-                  size='small'
-                  startIcon={<SortIcon />}
-                  onClick={handleSortClick}
-                  sx={{
-                    minWidth: 'auto',
-                    fontSize: { xs: '0.75rem', sm: '0.875rem' },
-                  }}
-                >
-                  排序
-                </Button>
-
+                <Tooltip title='排序'>
+                  <IconButton size='small' aria-label='排序' onClick={handleSortClick}>
+                    <SortIcon fontSize='small' />
+                  </IconButton>
+                </Tooltip>
                 {onUpdateGroup && onDeleteGroup && (
                   <Tooltip title='编辑分组'>
                     <IconButton
@@ -417,7 +350,7 @@ const GroupCard: React.FC<GroupCardProps> = ({
                       size='small'
                       sx={{ alignSelf: 'center' }}
                     >
-                      <EditIcon />
+                      <EditIcon sx={{ fontSize: 17 }} />
                     </IconButton>
                   </Tooltip>
                 )}
@@ -428,7 +361,11 @@ const GroupCard: React.FC<GroupCardProps> = ({
       </Box>
 
       {/* 使用 Collapse 组件包装站点卡片区域 */}
-      <Collapse in={!isCollapsed} timeout='auto'>
+      <Collapse
+        in={!isCollapsed}
+        timeout='auto'
+        sx={{ '&.MuiCollapse-entered': { overflow: 'visible' } }}
+      >
         {renderSites()}
       </Collapse>
 
@@ -449,7 +386,7 @@ const GroupCard: React.FC<GroupCardProps> = ({
           {snackbarMessage}
         </Alert>
       </Snackbar>
-    </Paper>
+    </Box>
   );
 };
 

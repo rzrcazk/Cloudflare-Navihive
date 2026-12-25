@@ -115,6 +115,16 @@ function App() {
       createTheme({
         palette: {
           mode: darkMode ? 'dark' : 'light',
+          primary: { main: darkMode ? '#86baff' : '#2064d8' },
+          background: {
+            default: darkMode ? '#10151d' : '#f5f7fb',
+            paper: darkMode ? '#1a212c' : '#ffffff',
+          },
+          text: {
+            primary: darkMode ? '#edf2fa' : '#18253a',
+            secondary: darkMode ? '#a5b2c6' : '#596b83',
+          },
+          divider: darkMode ? '#2b3545' : '#dfe6ef',
         },
       }),
     [darkMode]
@@ -974,9 +984,10 @@ function App() {
         )}
 
         <Container
-          maxWidth='lg'
+          maxWidth={false}
           sx={{
-            py: 4,
+            maxWidth: 1280,
+            py: { xs: 2, md: 3.5 },
             px: { xs: 2, sm: 3, md: 4 },
             position: 'relative', // 使内容位于背景图片和蒙版之上
             zIndex: 2,
@@ -984,12 +995,18 @@ function App() {
         >
           <Box
             sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
+              display: 'grid',
+              gridTemplateAreas: {
+                xs: '"brand actions" "search search"',
+                md: '"brand search actions"',
+              },
+              gridTemplateColumns: { xs: 'minmax(0,1fr) auto', md: '1fr minmax(320px, 45%) 1fr' },
               alignItems: 'center',
-              mb: 5,
-              flexDirection: { xs: 'column', sm: 'row' },
-              gap: { xs: 2, sm: 0 },
+              columnGap: { xs: 1, md: 2 },
+              pb: { xs: 2, md: 2.5 },
+              mb: { xs: 2, md: 3 },
+              borderBottom: '1px solid',
+              borderColor: 'divider',
             }}
           >
             <Typography
@@ -1000,27 +1017,74 @@ function App() {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.28em',
-                fontSize: { xs: '1.75rem', sm: '2.125rem', md: '3rem' },
-                textAlign: { xs: 'center', sm: 'left' },
+                gridArea: 'brand',
+                gap: '0.38em',
+                fontSize: { xs: 21, sm: 25, md: 28 },
+                overflowWrap: 'anywhere',
               }}
             >
               <Box
                 component='img'
                 src='/compass.svg'
                 alt=''
-                sx={{ width: '1em', height: '1em', flexShrink: 0 }}
+                sx={{ width: '1.32em', height: '1.32em', flexShrink: 0 }}
               />
               {configs['site.name']}
             </Typography>
+            {/* 搜索框 - 根据配置条件渲染 */}
+            {(() => {
+              // 检查搜索框是否启用
+              const searchBoxEnabled = configs['site.searchBoxEnabled'] === 'true';
+              if (!searchBoxEnabled) {
+                return null;
+              }
+
+              // 如果是访客模式，检查访客是否可用搜索框
+              if (viewMode === 'readonly') {
+                const guestEnabled = configs['site.searchBoxGuestEnabled'] === 'true';
+                if (!guestEnabled) {
+                  return null;
+                }
+              }
+
+              return (
+                <Box sx={{ gridArea: 'search', minWidth: 0, mt: { xs: 2, md: 0 } }}>
+                  <SearchBox
+                    groups={groups.map((g) => ({
+                      id: g.id,
+                      name: g.name,
+                      order_num: g.order_num,
+                      is_public: g.is_public,
+                      created_at: g.created_at,
+                      updated_at: g.updated_at,
+                    }))}
+                    sites={groups.flatMap((g) => g.sites || [])}
+                    onInternalResultClick={(result: SearchResultItem) => {
+                      // 可选：滚动到对应的元素
+                      if (result.type === 'group') {
+                        const groupElement = document.getElementById(`group-${result.id}`);
+                        groupElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      } else if (result.type === 'site' && result.groupId) {
+                        const groupElement = document.getElementById(`group-${result.groupId}`);
+                        groupElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }
+                    }}
+                  />
+                </Box>
+              );
+            })()}
+
             <Stack
-              direction={{ xs: 'row', sm: 'row' }}
-              spacing={{ xs: 1, sm: 2 }}
+              direction='row'
               alignItems='center'
-              width={{ xs: '100%', sm: 'auto' }}
-              justifyContent={{ xs: 'center', sm: 'flex-end' }}
+              justifyContent='flex-end'
               flexWrap='wrap'
-              sx={{ gap: { xs: 1, sm: 2 }, py: { xs: 1, sm: 0 } }}
+              sx={{
+                gridArea: 'actions',
+                gap: 0.75,
+                maxWidth: { xs: '56vw', sm: 'none' },
+                '& .MuiButton-root': { boxShadow: 'none', borderRadius: 2.25, minHeight: 36 },
+              }}
             >
               {sortMode !== SortMode.None ? (
                 <>
@@ -1074,34 +1138,27 @@ function App() {
                     <>
                       <Button
                         variant='contained'
-                        color='primary'
-                        startIcon={<AddIcon />}
+                        aria-label='新增分组'
                         onClick={handleOpenAddGroup}
                         size='small'
-                        sx={{
-                          minWidth: 'auto',
-                          fontSize: { xs: '0.75rem', sm: '0.875rem' },
-                        }}
+                        sx={{ minWidth: 36, px: { xs: 0, sm: 1.5 }, gap: { sm: 0.5 } }}
                       >
-                        新增分组
+                        <AddIcon fontSize='small' />
+                        <Box component='span' sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                          新增分组
+                        </Box>
                       </Button>
-
-                      <Button
-                        variant='outlined'
-                        color='primary'
-                        startIcon={<MenuIcon />}
+                      <IconButton
+                        id='navigation-button'
+                        title='更多选项'
+                        aria-label='更多选项'
                         onClick={handleMenuOpen}
                         aria-controls={openMenu ? 'navigation-menu' : undefined}
                         aria-haspopup='true'
-                        aria-expanded={openMenu ? 'true' : undefined}
-                        size='small'
-                        sx={{
-                          minWidth: 'auto',
-                          fontSize: { xs: '0.75rem', sm: '0.875rem' },
-                        }}
+                        aria-expanded={openMenu}
                       >
-                        更多选项
-                      </Button>
+                        <MenuIcon fontSize='small' />
+                      </IconButton>
                       <Menu
                         id='navigation-menu'
                         anchorEl={menuAnchorEl}
@@ -1156,49 +1213,6 @@ function App() {
             </Stack>
           </Box>
 
-          {/* 搜索框 - 根据配置条件渲染 */}
-          {(() => {
-            // 检查搜索框是否启用
-            const searchBoxEnabled = configs['site.searchBoxEnabled'] === 'true';
-            if (!searchBoxEnabled) {
-              return null;
-            }
-
-            // 如果是访客模式，检查访客是否可用搜索框
-            if (viewMode === 'readonly') {
-              const guestEnabled = configs['site.searchBoxGuestEnabled'] === 'true';
-              if (!guestEnabled) {
-                return null;
-              }
-            }
-
-            return (
-              <Box sx={{ mb: 4 }}>
-                <SearchBox
-                  groups={groups.map((g) => ({
-                    id: g.id,
-                    name: g.name,
-                    order_num: g.order_num,
-                    is_public: g.is_public,
-                    created_at: g.created_at,
-                    updated_at: g.updated_at,
-                  }))}
-                  sites={groups.flatMap((g) => g.sites || [])}
-                  onInternalResultClick={(result: SearchResultItem) => {
-                    // 可选：滚动到对应的元素
-                    if (result.type === 'group') {
-                      const groupElement = document.getElementById(`group-${result.id}`);
-                      groupElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    } else if (result.type === 'site' && result.groupId) {
-                      const groupElement = document.getElementById(`group-${result.groupId}`);
-                      groupElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                  }}
-                />
-              </Box>
-            );
-          })()}
-
           {loading && (
             <Box
               sx={{
@@ -1215,7 +1229,7 @@ function App() {
           {!loading && !error && (
             <Box
               sx={{
-                '& > *': { mb: 5 },
+                mb: 3,
                 minHeight: '100px',
               }}
             >
@@ -1244,9 +1258,20 @@ function App() {
                   </SortableContext>
                 </DndContext>
               ) : (
-                <Stack spacing={5}>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+                    columnGap: 3,
+                    rowGap: { xs: 2.5, md: 3 },
+                  }}
+                >
                   {groups.map((group) => (
-                    <Box key={`group-${group.id}`} id={`group-${group.id}`}>
+                    <Box
+                      key={`group-${group.id}`}
+                      id={`group-${group.id}`}
+                      sx={{ gridColumn: group.sites.length > 2 ? '1 / -1' : 'auto', minWidth: 0 }}
+                    >
                       <GroupCard
                         group={group}
                         sortMode={sortMode === SortMode.None ? 'None' : 'SiteSort'}
@@ -1263,7 +1288,7 @@ function App() {
                       />
                     </Box>
                   ))}
-                </Stack>
+                </Box>
               )}
             </Box>
           )}
@@ -1783,13 +1808,11 @@ function App() {
             </DialogActions>
           </Dialog>
 
-          {/* GitHub角标 - 在移动端调整位置 */}
+          {/* GitHub 链接 */}
           <Box
             sx={{
-              position: 'fixed',
-              bottom: { xs: 8, sm: 16 },
-              right: { xs: 8, sm: 16 },
-              zIndex: 10,
+              display: 'flex',
+              justifyContent: 'center',
             }}
           >
             <Paper
@@ -1797,13 +1820,14 @@ function App() {
               href='https://github.com/zqq-nuli/Navihive'
               target='_blank'
               rel='noopener noreferrer'
-              elevation={2}
+              aria-label='GitHub'
+              elevation={0}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
                 p: 1,
                 borderRadius: 10,
-                bgcolor: 'background.paper',
+                bgcolor: 'transparent',
                 color: 'text.secondary',
                 transition: 'all 0.3s ease-in-out',
                 '&:hover': {
@@ -1814,7 +1838,7 @@ function App() {
                 textDecoration: 'none',
               }}
             >
-              <GitHubIcon />
+              <GitHubIcon fontSize='small' />
             </Paper>
           </Box>
         </Container>

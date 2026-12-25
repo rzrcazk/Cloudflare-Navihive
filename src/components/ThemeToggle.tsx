@@ -16,17 +16,15 @@ export default function ThemeToggle({ darkMode, onToggle }: ThemeToggleProps) {
         color='inherit'
         aria-label='切换主题'
         sx={{
-          p: 1.5,
+          p: 1,
           borderRadius: '50%',
-          bgcolor: 'background.paper',
-          boxShadow: 1,
-          color: 'text.primary',
+          color: 'text.secondary',
           '&:hover': {
             bgcolor: 'action.hover',
           },
         }}
       >
-        {darkMode ? <Brightness7Icon /> : <Brightness4Icon />}
+        {darkMode ? <Brightness7Icon fontSize='small' /> : <Brightness4Icon fontSize='small' />}
       </IconButton>
     </Tooltip>
   );

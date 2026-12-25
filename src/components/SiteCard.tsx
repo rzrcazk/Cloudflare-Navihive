@@ -5,7 +5,7 @@ import SiteSettingsModal from './SiteSettingsModal';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 // 引入Material UI组件
-import { Card, CardContent, CardActionArea, Typography, IconButton, Box } from '@mui/material';
+import { Card, CardActionArea, Typography, IconButton, Box } from '@mui/material';
 import { SiteIcon } from './SiteIcon';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
@@ -41,7 +41,7 @@ const SiteCard = memo(function SiteCard({
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
+    transition: isEditMode ? transition : undefined,
     zIndex: isDragging ? 9999 : 'auto',
     opacity: isDragging ? 0.8 : 1,
     position: 'relative' as const,
@@ -66,183 +66,119 @@ const SiteCard = memo(function SiteCard({
     }
   };
 
-  // 卡片内容
-  const cardContent = (
+  const content = (
     <Box
       sx={{
-        height: '100%',
-        position: 'relative',
-        transition: 'transform 0.3s ease-in-out',
-        ...(!isEditMode && {
-          '&:hover': {
-            transform: 'translateY(-4px)',
-          },
-        }),
+        display: 'flex',
+        alignItems: 'center',
+        minHeight: { xs: 68, sm: 80 },
+        width: '100%',
+        px: 1.75,
+        py: 1.4,
+        ...(isEditMode && { cursor: 'grab', height: '100%' }),
+        ...(viewMode === 'edit' && !isEditMode && { '@media (hover: none)': { pr: 5 } }),
       }}
     >
-      <Card
-        sx={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          borderRadius: 3,
-          transition: 'box-shadow 0.3s ease-in-out',
-          border: '1px solid',
-          borderColor: 'divider',
-          boxShadow: isDragging ? 8 : 2,
-          '&:hover': !isEditMode
-            ? {
-                boxShadow: 5,
-              }
-            : {},
-          overflow: 'hidden',
-          backgroundColor: (theme) =>
-            theme.palette.mode === 'dark' ? 'rgba(33, 33, 33, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-          backdropFilter: 'blur(5px)',
-        }}
-      >
-        {isEditMode ? (
-          <Box
-            sx={{
-              height: '100%',
-              p: { xs: 1.5, sm: 2 },
-              cursor: 'grab',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <Box position='absolute' top={8} right={8}>
-              <DragIndicatorIcon fontSize='small' color='primary' />
-            </Box>
-            {/* 图标和名称 */}
-            <Box display='flex' alignItems='center' mb={1}>
-              {icon}
-              <Typography
-                variant='subtitle1'
-                fontWeight='medium'
-                noWrap
-                sx={{
-                  fontSize: { xs: '0.875rem', sm: '1rem' },
-                }}
-              >
-                {site.name}
-              </Typography>
-            </Box>
-
-            {/* 描述 */}
-            <Typography
-              variant='body2'
-              color='text.secondary'
-              sx={{
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                flexGrow: 1,
-                fontSize: { xs: '0.75rem', sm: '0.875rem' },
-              }}
-            >
-              {site.description || '暂无描述'}
-            </Typography>
-          </Box>
-        ) : (
-          <CardActionArea onClick={handleCardClick} sx={{ height: '100%' }}>
-            <CardContent
-              sx={{
-                position: 'relative',
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                p: { xs: 1.5, sm: 2 },
-                '&:last-child': { pb: { xs: 1.5, sm: 2 } },
-              }}
-            >
-              {/* 图标和名称 */}
-              <Box display='flex' alignItems='center' mb={1}>
-                {icon}
-                <Typography
-                  variant='subtitle1'
-                  fontWeight='medium'
-                  noWrap
-                  sx={{
-                    fontSize: { xs: '0.875rem', sm: '1rem' },
-                  }}
-                >
-                  {site.name}
-                </Typography>
-              </Box>
-
-              {/* 描述 */}
-              <Typography
-                variant='body2'
-                color='text.secondary'
-                sx={{
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                  flexGrow: 1,
-                  fontSize: { xs: '0.75rem', sm: '0.875rem' },
-                }}
-              >
-                {site.description || '暂无描述'}
-              </Typography>
-
-              {/* 设置按钮 - 只在编辑模式显示 */}
-              {viewMode === 'edit' && (
-                <IconButton
-                  size='small'
-                  sx={{
-                    position: 'absolute',
-                    top: 8,
-                    right: 8,
-                    bgcolor: 'action.hover',
-                    opacity: 0,
-                    transition: 'opacity 0.2s',
-                    '&:hover': {
-                      bgcolor: 'action.selected',
-                    },
-                    '.MuiCardActionArea-root:hover &': {
-                      opacity: 1,
-                    },
-                  }}
-                  onClick={handleSettingsClick}
-                  aria-label='网站设置'
-                >
-                  <SettingsIcon fontSize='small' />
-                </IconButton>
-              )}
-            </CardContent>
-          </CardActionArea>
-        )}
-      </Card>
+      {icon}
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Typography
+          component='div'
+          title={site.name}
+          sx={{
+            color: 'text.primary',
+            fontWeight: 600,
+            fontSize: 15,
+            lineHeight: 1.4,
+            textWrap: 'balance',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {site.name}
+        </Typography>
+        <Typography
+          component='div'
+          color='text.secondary'
+          title={site.description}
+          sx={{
+            mt: 0.45,
+            fontSize: 13,
+            lineHeight: 1.45,
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            textWrap: 'balance',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {site.description || '暂无描述'}
+        </Typography>
+      </Box>
+      {isEditMode && <DragIndicatorIcon fontSize='small' color='action' />}
     </Box>
   );
 
-  if (isEditMode) {
-    return (
-      <>
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
-          {cardContent}
-        </div>
-
-        {showSettings && (
-          <SiteSettingsModal
-            site={site}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-            onClose={handleCloseSettings}
-            iconApi={iconApi} // 传递iconApi给SiteSettingsModal
-          />
-        )}
-      </>
-    );
-  }
-
   return (
     <>
-      {cardContent}
-
+      <Card
+        elevation={0}
+        ref={setNodeRef}
+        style={style}
+        {...(isEditMode ? { ...attributes, ...listeners } : {})}
+        sx={{
+          minWidth: 0,
+          borderRadius: 3,
+          border: '1px solid',
+          borderColor: 'divider',
+          display: 'flex',
+          alignItems: 'stretch',
+          boxShadow: isDragging ? 5 : '0 2px 4px rgba(15,35,60,0.025)',
+          '@media (prefers-reduced-motion: no-preference)': {
+            transition: 'border-color 160ms, box-shadow 160ms, translate 160ms',
+            '@media (hover: hover)': { '&:hover': { translate: isEditMode ? 'none' : '0 -2px' } },
+          },
+          '&:hover, &:focus-within': {
+            borderColor: 'primary.main',
+            boxShadow: '0 5px 15px rgba(32,100,216,0.10)',
+            '& .site-settings': { opacity: 1 },
+          },
+        }}
+      >
+        {isEditMode ? (
+          content
+        ) : (
+          <CardActionArea onClick={handleCardClick} sx={{ display: 'flex', textAlign: 'left' }}>
+            {content}
+          </CardActionArea>
+        )}
+        {!isEditMode && viewMode === 'edit' && (
+          <IconButton
+            className='site-settings'
+            size='small'
+            aria-label='网站设置'
+            title='网站设置'
+            onClick={handleSettingsClick}
+            sx={{
+              position: 'absolute',
+              right: 4,
+              top: 4,
+              bgcolor: 'background.paper',
+              opacity: 0,
+              transition: 'opacity 150ms',
+              '@media (hover: none)': {
+                opacity: 1,
+                width: 34,
+                height: 34,
+                top: '50%',
+                transform: 'translateY(-50%)',
+              },
+              '&:hover': { bgcolor: 'background.paper', color: 'primary.main' },
+            }}
+          >
+            <SettingsIcon sx={{ fontSize: 17 }} />
+          </IconButton>
+        )}
+      </Card>
       {showSettings && (
         <SiteSettingsModal
           site={site}
