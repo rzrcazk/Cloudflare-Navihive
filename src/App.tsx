@@ -998,10 +998,19 @@ function App() {
               fontWeight='bold'
               color='text.primary'
               sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.28em',
                 fontSize: { xs: '1.75rem', sm: '2.125rem', md: '3rem' },
                 textAlign: { xs: 'center', sm: 'left' },
               }}
             >
+              <Box
+                component='img'
+                src='/compass.svg'
+                alt=''
+                sx={{ width: '1em', height: '1em', flexShrink: 0 }}
+              />
               {configs['site.name']}
             </Typography>
             <Stack
