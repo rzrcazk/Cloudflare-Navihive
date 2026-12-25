@@ -1,3 +1,4 @@
+import { GroupLabel } from './GroupLabel';
 import React, { useState, useEffect } from 'react';
 import { Site, Group } from '../API/http';
 import SiteCard from './SiteCard';
@@ -265,7 +266,7 @@ const GroupCard: React.FC<GroupCardProps> = ({
             component='h2'
             sx={{ fontWeight: 650, fontSize: { xs: 16, sm: 18 }, lineHeight: 1.5 }}
           >
-            {group.name}
+            <GroupLabel name={group.name} />
           </Typography>
           <Box
             component='span'

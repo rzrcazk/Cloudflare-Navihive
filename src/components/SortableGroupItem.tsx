@@ -1,3 +1,4 @@
+import { GroupLabel } from './GroupLabel';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GroupWithSites } from '../types';
@@ -65,7 +66,7 @@ export default function SortableGroupItem({ id, group }: SortableGroupItemProps)
           }}
         />
         <Typography variant='h5' component='h2' fontWeight='600' color='text.primary'>
-          {group.name}
+          <GroupLabel name={group.name} />
         </Typography>
       </Box>
     </Paper>

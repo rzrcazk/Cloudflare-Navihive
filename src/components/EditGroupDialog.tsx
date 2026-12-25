@@ -1,3 +1,4 @@
+import { splitGroupName } from '../utils/groupIcon';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -36,7 +37,7 @@ const EditGroupDialog: React.FC<EditGroupDialogProps> = ({
   // 当弹窗打开时，初始化名称和公开状态
   React.useEffect(() => {
     if (group) {
-      setName(group.name);
+      setName(splitGroupName(group.name).label);
       setIsPublic(group.is_public !== 0); // 0 = 私密, 1 或 undefined = 公开
     }
     // 关闭删除确认状态
@@ -48,7 +49,7 @@ const EditGroupDialog: React.FC<EditGroupDialogProps> = ({
 
     onSave({
       ...group,
-      name: name.trim(),
+      name: splitGroupName(group.name).prefix + name.trim(),
       is_public: isPublic ? 1 : 0, // 保存 is_public 字段
     });
   };
@@ -110,7 +111,7 @@ const EditGroupDialog: React.FC<EditGroupDialogProps> = ({
         {showDeleteConfirm && (
           <Alert severity='warning' sx={{ mt: 2 }}>
             <Typography variant='body2'>
-              确定要删除分组 "{group.name}" 吗？
+              确定要删除分组 "{splitGroupName(group.name).label}" 吗？
               <strong>删除此分组将同时删除该分组下的所有网站。</strong>
               此操作无法撤销。
             </Typography>

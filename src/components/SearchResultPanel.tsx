@@ -1,3 +1,4 @@
+import { splitGroupName } from '../utils/groupIcon';
 /**
  * 搜索结果面板组件
  * 显示站内搜索结果的下拉面板
@@ -15,7 +16,7 @@ import {
   Box,
   Divider,
 } from '@mui/material';
-import { Language as LanguageIcon, Folder as FolderIcon } from '@mui/icons-material';
+import { Language as LanguageIcon } from '@mui/icons-material';
 import type { SearchResultItem } from '../utils/search';
 
 interface SearchResultPanelProps {
@@ -107,11 +108,15 @@ const SearchResultPanel: React.FC<SearchResultPanelProps> = ({
                       width: 40,
                       height: 40,
                       borderRadius: 1,
-                      bgcolor: result.type === 'site' ? 'primary.light' : 'secondary.light',
-                      color: result.type === 'site' ? 'primary.main' : 'secondary.main',
+                      bgcolor: 'action.hover',
+                      color: 'primary.main',
                     }}
                   >
-                    {result.type === 'site' ? <LanguageIcon /> : <FolderIcon />}
+                    {result.type === 'site' ? (
+                      <LanguageIcon />
+                    ) : (
+                      React.createElement(splitGroupName(result.name).Icon)
+                    )}
                   </Box>
 
                   {/* 内容 */}
@@ -128,7 +133,12 @@ const SearchResultPanel: React.FC<SearchResultPanelProps> = ({
                               whiteSpace: 'nowrap',
                             }}
                           >
-                            {highlightText(result.name, query)}
+                            {highlightText(
+                              result.type === 'group'
+                                ? splitGroupName(result.name).label
+                                : result.name,
+                              query
+                            )}
                           </Typography>
                           <Chip
                             label={result.type === 'site' ? '站点' : '分组'}
@@ -145,7 +155,7 @@ const SearchResultPanel: React.FC<SearchResultPanelProps> = ({
                               variant='caption'
                               sx={{ color: 'text.secondary', display: 'block' }}
                             >
-                              分组: {result.groupName}
+                              分组: {splitGroupName(result.groupName).label}
                             </Typography>
                           )}
                           {result.url && (
