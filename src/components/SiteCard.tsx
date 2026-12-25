@@ -5,16 +5,8 @@ import SiteSettingsModal from './SiteSettingsModal';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 // 引入Material UI组件
-import {
-  Card,
-  CardContent,
-  CardActionArea,
-  Typography,
-  Skeleton,
-  IconButton,
-  Box,
-  Fade,
-} from '@mui/material';
+import { Card, CardContent, CardActionArea, Typography, IconButton, Box } from '@mui/material';
+import { SiteIcon } from './SiteIcon';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 
@@ -39,8 +31,7 @@ const SiteCard = memo(function SiteCard({
   iconApi, // 添加iconApi参数
 }: SiteCardProps) {
   const [showSettings, setShowSettings] = useState(false);
-  const [iconError, setIconError] = useState(!site.icon);
-  const [imageLoaded, setImageLoaded] = useState(false);
+  const icon = <SiteIcon site={site} iconApi={iconApi} />;
 
   // 使用dnd-kit的useSortable hook
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -55,9 +46,6 @@ const SiteCard = memo(function SiteCard({
     opacity: isDragging ? 0.8 : 1,
     position: 'relative' as const,
   };
-
-  // 如果没有图标，使用首字母作为图标
-  const fallbackIcon = site.name.charAt(0).toUpperCase();
 
   // 处理设置按钮点击
   const handleSettingsClick = (e: React.MouseEvent) => {
@@ -76,16 +64,6 @@ const SiteCard = memo(function SiteCard({
     if (!isEditMode && site.url) {
       window.open(site.url, '_blank');
     }
-  };
-
-  // 处理图标加载错误
-  const handleIconError = () => {
-    setIconError(true);
-  };
-
-  // 处理图片加载完成
-  const handleImageLoad = () => {
-    setImageLoaded(true);
   };
 
   // 卡片内容
@@ -138,53 +116,7 @@ const SiteCard = memo(function SiteCard({
             </Box>
             {/* 图标和名称 */}
             <Box display='flex' alignItems='center' mb={1}>
-              {!iconError && site.icon ? (
-                <Box position='relative' mr={1.5} width={32} height={32} flexShrink={0}>
-                  <Skeleton
-                    variant='rounded'
-                    width={32}
-                    height={32}
-                    sx={{
-                      display: !imageLoaded ? 'block' : 'none',
-                      position: 'absolute',
-                    }}
-                  />
-                  <Fade in={imageLoaded} timeout={500}>
-                    <Box
-                      component='img'
-                      src={site.icon}
-                      alt={site.name}
-                      sx={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 1,
-                        objectFit: 'cover',
-                      }}
-                      onError={handleIconError}
-                      onLoad={handleImageLoad}
-                    />
-                  </Fade>
-                </Box>
-              ) : (
-                <Box
-                  sx={{
-                    width: 32,
-                    height: 32,
-                    mr: 1.5,
-                    borderRadius: 1,
-                    bgcolor: 'primary.light',
-                    color: 'primary.main',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: 1,
-                    borderColor: 'primary.main',
-                    opacity: 0.8,
-                  }}
-                >
-                  {fallbackIcon}
-                </Box>
-              )}
+              {icon}
               <Typography
                 variant='subtitle1'
                 fontWeight='medium'
@@ -227,53 +159,7 @@ const SiteCard = memo(function SiteCard({
             >
               {/* 图标和名称 */}
               <Box display='flex' alignItems='center' mb={1}>
-                {!iconError && site.icon ? (
-                  <Box position='relative' mr={1.5} width={32} height={32} flexShrink={0}>
-                    <Skeleton
-                      variant='rounded'
-                      width={32}
-                      height={32}
-                      sx={{
-                        display: !imageLoaded ? 'block' : 'none',
-                        position: 'absolute',
-                      }}
-                    />
-                    <Fade in={imageLoaded} timeout={500}>
-                      <Box
-                        component='img'
-                        src={site.icon}
-                        alt={site.name}
-                        sx={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: 1,
-                          objectFit: 'cover',
-                        }}
-                        onError={handleIconError}
-                        onLoad={handleImageLoad}
-                      />
-                    </Fade>
-                  </Box>
-                ) : (
-                  <Box
-                    sx={{
-                      width: 32,
-                      height: 32,
-                      mr: 1.5,
-                      borderRadius: 1,
-                      bgcolor: 'primary.light',
-                      color: 'primary.main',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: 1,
-                      borderColor: 'primary.main',
-                      opacity: 0.8,
-                    }}
-                  >
-                    {fallbackIcon}
-                  </Box>
-                )}
+                {icon}
                 <Typography
                   variant='subtitle1'
                   fontWeight='medium'
